@@ -4339,3 +4339,27 @@ a.user-chip:active {
 .wall-head .btn {
   margin-left: auto;
 }
+
+/* V5.53beta：首页下方「我发起 / 正在收集的」投票问卷入口 */
+.ballot-mine {
+  display: flex;
+  flex-direction: column;
+}
+.ballot-mine-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--ink-soft);
+  padding: 10px 2px 2px;
+}
+.ballot-empty {
+  padding: 12px 2px 4px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.ballot-cta {
+  display: flex;
+  gap: 8px;
+  padding: 12px 2px 4px;
+  flex-wrap: wrap;
+}
