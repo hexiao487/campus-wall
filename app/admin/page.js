@@ -17,6 +17,7 @@ export default function AdminPage() {
   const [users, setUsers] = useState([]);
   const [reports, setReports] = useState([]);
   const [notice, setNotice] = useState('');
+  const [pinnedIds, setPinnedIds] = useState([]);
   const [mailInput, setMailInput] = useState('');
   const [mailInfo, setMailInfo] = useState(null);
 
@@ -75,8 +76,35 @@ export default function AdminPage() {
       loadUsers();
       loadReports();
       loadMail();
+      loadPinned();
     }
-  }, [me, loadPosts, loadUsers, loadReports, loadMail]);
+  }, [me, loadPosts, loadUsers, loadReports, loadMail, loadPinned]);
+
+  const loadPinned = useCallback(async () => {
+    try {
+      const res = await fetch('/api/pinned', { cache: 'no-store' });
+      const data = await res.json();
+      setPinnedIds(data.ids || []);
+    } catch {
+      /* 忽略 */
+    }
+  }, []);
+
+  async function togglePin(post) {
+    try {
+      const res = await fetch('/api/pinned', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ postId: post.id })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '置顶失败');
+      setPinnedIds(data.ids || []);
+      setNotice(data.pinned ? '已置顶为公告' : '已取消置顶');
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
 
   const loadMail = useCallback(async () => {
     try {
@@ -367,12 +395,19 @@ export default function AdminPage() {
                   <div className="row-main">
                     <div className="row-title">
                       {post.author_name} · {timeAgo(post.created_at)}
+                      {pinnedIds.includes(post.id) && <span className="tag-ok">已置顶</span>}
                     </div>
                     <div className="row-sub">
                       {post.content || '（纯图片帖）'}
                       {post.image_url ? (String(post.image_url).startsWith('video::') ? ' [含视频]' : ' [含图片]') : ''}
                     </div>
                   </div>
+                  <button
+                    className={pinnedIds.includes(post.id) ? 'btn btn-ghost btn-mini' : 'btn btn-primary btn-mini'}
+                    onClick={() => togglePin(post)}
+                  >
+                    {pinnedIds.includes(post.id) ? '取消置顶' : '置顶'}
+                  </button>
                   <button className="btn btn-danger btn-mini" onClick={() => deletePost(post)}>
                     删帖
                   </button>
