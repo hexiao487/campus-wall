@@ -73,7 +73,7 @@ export default function HomePage() {
         <div className="hero">
           <h1>
             回<span>声</span>
-            <span className="ver-badge hero-ver">V5.64beta</span>
+            <span className="ver-badge hero-ver">V5.74beta</span>
           </h1>
           <p>把想说的话贴上来，会有人听见。</p>
         </div>
@@ -141,7 +141,7 @@ export default function HomePage() {
                   <span className="ballot-row-main">
                     <b>{s.title}</b>
                     <i>
-                      {s.closed ? '已结束' : '进行中'} · {s.questions.length} 题 · {s.total} 人已填
+                      {s.closed ? '已结束' : '进行中'} · {s.options.length} 个选项 · {s.total} 人已填
                     </i>
                   </span>
                   <span className="ballot-row-go">看汇总 →</span>
@@ -171,7 +171,7 @@ export default function HomePage() {
                   <span className="ballot-row-main">
                     <b>{s.title}</b>
                     <i>
-                      {s.questions.length} 题 · {s.total} 人已填 · {s.deadlineText}
+                      {s.options.length} 个选项 · {s.total} 人已填 · {s.deadlineText}
                     </i>
                   </span>
                   <span className="ballot-row-go">去填 →</span>

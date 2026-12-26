@@ -31,7 +31,7 @@ export async function GET(request, { params }) {
   }
 }
 
-/** 发布者修改问卷（标题 / 说明 / 题目 / 截止时间 / 结果可见方式） */
+/** 发布者修改问卷（标题 / 说明 / 选项 / 截止时间 / 结果可见方式） */
 export async function PATCH(request, { params }) {
   try {
     const me = await getSessionUser(request);
@@ -52,48 +52,33 @@ export async function PATCH(request, { params }) {
     }
     if (body.desc != null) item.desc = cleanMultiText(body.desc, 300);
 
-    if (Array.isArray(body.questions)) {
-      const nextQuestions = [];
-      for (const raw of body.questions.slice(0, 8)) {
-        const qId = raw && raw.id ? String(raw.id) : '';
-        const qText = cleanText(raw && raw.text, 80);
-        const qImage = cleanImage(raw && raw.image);
-        const old = qId ? item.questions.find((q) => q.id === qId) : null;
-        const opts = [];
-        const seen = new Set();
-        for (const o of Array.isArray(raw && raw.options) ? raw.options : []) {
-          const oId = o && o.id ? String(o.id) : '';
-          const oText = cleanText(o && o.text != null ? o.text : o, 60);
-          const oImage = cleanImage(o && o.image);
-          if (!oText && !oImage) continue;
-          const exists = oId && old && old.options.some((x) => x.id === oId);
-          const nextId = exists ? oId : uid('so_');
-          if (seen.has(nextId)) continue;
-          seen.add(nextId);
-          opts.push({ id: nextId, text: oText || '看图选这个', image: oImage });
-        }
-        if (!qText || opts.length < 2) continue;
-        nextQuestions.push({
-          id: old ? old.id : uid('sq_'),
-          text: qText,
-          image: qImage,
-          options: opts.slice(0, 8)
-        });
+    if (Array.isArray(body.options)) {
+      const oldOptions = Array.isArray(item.options) ? item.options : [];
+      const nextOptions = [];
+      const seen = new Set();
+      for (const o of body.options) {
+        const oId = o && o.id ? String(o.id) : '';
+        const oText = cleanText(o && o.text != null ? o.text : o, 60);
+        const oImage = cleanImage(o && o.image);
+        if (!oText && !oImage) continue;
+        const exists = oId && oldOptions.some((x) => x.id === oId);
+        const nextId = exists ? oId : uid('so_');
+        if (seen.has(nextId)) continue;
+        seen.add(nextId);
+        nextOptions.push({ id: nextId, text: oText || '看图选这个', image: oImage });
+        if (nextOptions.length >= 10) break;
       }
-      if (!nextQuestions.length) return NextResponse.json({ error: '至少保留一道有效题目' }, { status: 400 });
-      item.questions = nextQuestions;
+      if (nextOptions.length < 2) {
+        return NextResponse.json({ error: '至少要保留两个选项' }, { status: 400 });
+      }
+      item.options = nextOptions;
 
-      // 清掉已删除题目 / 选项上的答案
-      const qMap = {};
-      for (const q of nextQuestions) qMap[q.id] = new Set(q.options.map((o) => o.id));
+      // 清掉已删除选项上的答卷
+      const alive = new Set(nextOptions.map((o) => o.id));
       const answers = {};
       for (const [uidKey, ans] of Object.entries(item.answers || {})) {
         if (!ans || typeof ans !== 'object') continue;
-        const kept = {};
-        for (const [qid, optId] of Object.entries(ans)) {
-          if (qMap[qid] && qMap[qid].has(optId)) kept[qid] = optId;
-        }
-        answers[uidKey] = kept;
+        if (ans.pick && alive.has(ans.pick)) answers[uidKey] = { pick: ans.pick, at: ans.at || null };
       }
       item.answers = answers;
     }

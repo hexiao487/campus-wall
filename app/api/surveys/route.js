@@ -27,7 +27,7 @@ export async function GET(request) {
   }
 }
 
-/** 发起问卷 */
+/** 发起问卷：一个标题 + 一组选项，不再分题目 */
 export async function POST(request) {
   try {
     const me = await getSessionUser(request);
@@ -36,28 +36,18 @@ export async function POST(request) {
     const body = await request.json().catch(() => ({}));
     const title = cleanText(body.title, 60);
     const desc = cleanMultiText(body.desc, 300);
-    const rawQuestions = Array.isArray(body.questions) ? body.questions : [];
-
     if (!title) return NextResponse.json({ error: '给问卷起个标题吧' }, { status: 400 });
 
-    const questions = [];
-    for (const raw of rawQuestions.slice(0, 8)) {
-      const qText = cleanText(raw && raw.text, 80);
-      const qImage = cleanImage(raw && raw.image);
-      const opts = (Array.isArray(raw && raw.options) ? raw.options : [])
-        .map((o) => {
-          const text = cleanText(typeof o === 'string' ? o : o && o.text, 60);
-          const image = cleanImage(typeof o === 'string' ? '' : o && o.image);
-          if (!text && !image) return null;
-          return { id: uid('so_'), text: text || '看图选这个', image };
-        })
-        .filter(Boolean)
-        .slice(0, 8);
-      if (!qText || opts.length < 2) continue;
-      questions.push({ id: uid('sq_'), text: qText, image: qImage, options: opts });
+    const options = [];
+    for (const o of Array.isArray(body.options) ? body.options : []) {
+      const text = cleanText(typeof o === 'string' ? o : o && o.text, 60);
+      const image = cleanImage(typeof o === 'string' ? '' : o && o.image);
+      if (!text && !image) continue;
+      options.push({ id: uid('so_'), text: text || '看图选这个', image });
+      if (options.length >= 10) break;
     }
-    if (!questions.length) {
-      return NextResponse.json({ error: '至少需要一道题，且每题两个选项' }, { status: 400 });
+    if (options.length < 2) {
+      return NextResponse.json({ error: '至少要两个选项' }, { status: 400 });
     }
 
     const deadline = parseDeadline(body.deadline);
@@ -71,7 +61,7 @@ export async function POST(request) {
       id: uid('sv_'),
       title,
       desc,
-      questions,
+      options,
       deadline,
       resultMode,
       answers: {},

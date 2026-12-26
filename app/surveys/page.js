@@ -11,8 +11,11 @@ const MODES = [
   { key: 'after_vote', label: '填完就能看汇总' }
 ];
 
-// options 是 [{text, image}]，题目本身也可带一张图
-const emptyQuestion = () => ({ text: '', image: '', options: [{ text: '', image: '' }, { text: '', image: '' }] });
+// 问卷只有一组选项，不再分题目
+const emptyOptions = () => [
+  { text: '', image: '' },
+  { text: '', image: '' }
+];
 
 export default function SurveysPage() {
   const [me, setMe] = useState(null);
@@ -24,7 +27,7 @@ export default function SurveysPage() {
 
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
-  const [questions, setQuestions] = useState([emptyQuestion()]);
+  const [options, setOptions] = useState(emptyOptions());
   const [deadline, setDeadline] = useState('');
   const [resultMode, setResultMode] = useState('never');
 
@@ -58,8 +61,8 @@ export default function SurveysPage() {
     setMe(null);
   }
 
-  function patchQuestion(i, patch) {
-    setQuestions((prev) => prev.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+  function patchOption(i, patch) {
+    setOptions((prev) => prev.map((o, j) => (j === i ? { ...o, ...patch } : o)));
   }
 
   async function create() {
@@ -72,7 +75,7 @@ export default function SurveysPage() {
         body: JSON.stringify({
           title,
           desc,
-          questions,
+          options,
           deadline: deadline ? new Date(deadline).toISOString() : null,
           resultMode
         })
@@ -127,90 +130,42 @@ export default function SurveysPage() {
               className="report-textarea"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
+              placeholder="想让大家知道的前提、背景"
               rows={2}
               maxLength={300}
             />
 
             <div className="report-label" style={{ marginTop: 16 }}>
-              题目（每题单选，1–8 题）
+              选项（2–10 个，可直接配图）
             </div>
-            {questions.map((q, qi) => (
-              <div className="q-edit" key={qi}>
-                <div className="q-edit-head">
-                  <span>第 {qi + 1} 题</span>
-                  {questions.length > 1 && (
-                    <button
-                      className="btn btn-ghost btn-mini"
-                      onClick={() => setQuestions((prev) => prev.filter((_, j) => j !== qi))}
-                    >
-                      删除这题
-                    </button>
-                  )}
-                </div>
+            {options.map((o, oi) => (
+              <div key={oi} className="opt-row">
                 <div className="opt-row-main">
                   <input
                     className="report-input"
-                    value={q.text}
-                    onChange={(e) => patchQuestion(qi, { text: e.target.value })}
-                    placeholder="题目内容"
-                    maxLength={80}
+                    value={o.text}
+                    onChange={(e) => patchOption(oi, { text: e.target.value })}
+                    placeholder={o.image ? `选项 ${oi + 1}（图片问卷，可留空）` : `选项 ${oi + 1}`}
+                    maxLength={60}
                   />
-                  <OptionImage
-                    value={q.image || ''}
-                    label="题目配图"
-                    onChange={(url) => patchQuestion(qi, { image: url })}
-                  />
+                  <OptionImage value={o.image} onChange={(url) => patchOption(oi, { image: url })} />
+                  {options.length > 2 && (
+                    <button
+                      className="btn btn-ghost btn-mini"
+                      onClick={() => setOptions((prev) => prev.filter((_, j) => j !== oi))}
+                    >
+                      删除
+                    </button>
+                  )}
                 </div>
-                {q.options.map((o, oi) => (
-                  <div key={oi} className="opt-row-main" style={{ marginTop: 8 }}>
-                    <input
-                      className="report-input"
-                      value={o.text}
-                      onChange={(e) =>
-                        patchQuestion(qi, {
-                          options: q.options.map((x, j) => (j === oi ? { ...x, text: e.target.value } : x))
-                        })
-                      }
-                      placeholder={o.image ? `选项 ${oi + 1}（图片问卷，可留空）` : `选项 ${oi + 1}`}
-                      maxLength={60}
-                    />
-                    <OptionImage
-                      value={o.image}
-                      onChange={(url) =>
-                        patchQuestion(qi, {
-                          options: q.options.map((x, j) => (j === oi ? { ...x, image: url } : x))
-                        })
-                      }
-                    />
-                    {q.options.length > 2 && (
-                      <button
-                        className="btn btn-ghost btn-mini"
-                        onClick={() =>
-                          patchQuestion(qi, { options: q.options.filter((_, j) => j !== oi) })
-                        }
-                      >
-                        删除
-                      </button>
-                    )}
-                  </div>
-                ))}
-                {q.options.length < 8 && (
-                  <button
-                    className="btn btn-ghost btn-mini"
-                    style={{ marginTop: 8 }}
-                    onClick={() => patchQuestion(qi, { options: [...q.options, { text: '', image: '' }] })}
-                  >
-                    + 加一个选项
-                  </button>
-                )}
               </div>
             ))}
-            {questions.length < 8 && (
+            {options.length < 10 && (
               <button
                 className="btn btn-ghost btn-mini"
-                onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
+                onClick={() => setOptions((prev) => [...prev, { text: '', image: '' }])}
               >
-                + 再加一题
+                + 加一个选项
               </button>
             )}
 
@@ -267,25 +222,18 @@ export default function SurveysPage() {
               <div className="ballot-title">{s.title}</div>
               {s.desc && <div className="ballot-desc">{s.desc}</div>}
               <div className="ballot-meta">
-                {s.questions.length} 题 · {s.total} 人已填 · {s.deadlineText}
+                {s.options.length} 个选项 · {s.total} 人已填 · {s.deadlineText}
               </div>
-              {(() => {
-                const imgs = [];
-                s.questions.forEach((q) => {
-                  if (q.image) imgs.push(q.image);
-                  (q.options || []).forEach((o) => {
-                    if (o.image && imgs.length < 4) imgs.push(o.image);
-                  });
-                });
-                if (!imgs.length) return null;
-                return (
-                  <div className="opt-thumbs">
-                    {imgs.slice(0, 4).map((src, k) => (
-                      <img key={k} src={src} alt="" />
+              {(s.options || []).some((o) => o.image) && (
+                <div className="opt-thumbs">
+                  {s.options
+                    .filter((o) => o.image)
+                    .slice(0, 4)
+                    .map((o, k) => (
+                      <img key={k} src={o.image} alt="" />
                     ))}
-                  </div>
-                );
-              })()}
+                </div>
+              )}
             </Link>
           ))
         )}

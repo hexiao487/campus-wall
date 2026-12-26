@@ -10,8 +10,12 @@ export async function POST(request, { params }) {
     if (!me?.id) return NextResponse.json({ error: '请先登录' }, { status: 401 });
 
     const body = await request.json().catch(() => ({}));
-    const raw = body.answers && typeof body.answers === 'object' ? body.answers : null;
-    if (!raw) return NextResponse.json({ error: '没有收到答案' }, { status: 400 });
+    // 兼容两种写法：{ option: 'so_x' } 或 { answers: { pick: 'so_x' } }
+    const pick =
+      (typeof body.option === 'string' && body.option) ||
+      (body.answers && typeof body.answers.pick === 'string' && body.answers.pick) ||
+      '';
+    if (!pick) return NextResponse.json({ error: '先选一个选项' }, { status: 400 });
 
     const supabase = getSupabase();
     const list = await readAll(supabase, SURVEY_KEY);
@@ -21,17 +25,13 @@ export async function POST(request, { params }) {
     const item = list[idx];
     if (isClosed(item)) return NextResponse.json({ error: '问卷已截止，不能再填了' }, { status: 403 });
 
-    const clean = {};
-    for (const q of item.questions || []) {
-      const pick = raw[q.id];
-      if (!pick || !q.options.some((o) => o.id === pick)) {
-        return NextResponse.json({ error: `第「${q.text}」题还没选` }, { status: 400 });
-      }
-      clean[q.id] = pick;
+    const options = Array.isArray(item.options) ? item.options : [];
+    if (!options.some((o) => o.id === pick)) {
+      return NextResponse.json({ error: '这个选项已经不存在了，重新选一个' }, { status: 400 });
     }
 
     item.answers = item.answers && typeof item.answers === 'object' ? item.answers : {};
-    item.answers[me.id] = { ...clean, at: new Date().toISOString() };
+    item.answers[me.id] = { pick, at: new Date().toISOString() };
     list[idx] = item;
     await writeAll(supabase, SURVEY_KEY, list);
     return NextResponse.json({ ok: true, survey: surveyView(item, me) });

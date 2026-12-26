@@ -27,22 +27,17 @@ export default function SurveyDetailPage({ params }) {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [answers, setAnswers] = useState({});
+  const [pick, setPick] = useState(null);
   const [editing, setEditing] = useState(false);
-  const [form, setForm] = useState({ title: '', desc: '', questions: [], deadline: '', resultMode: 'never' });
+  const [form, setForm] = useState({ title: '', desc: '', options: [], deadline: '', resultMode: 'never' });
 
   const applySurvey = useCallback((s) => {
     setSurvey(s);
-    setAnswers(s.myAnswer ? { ...s.myAnswer } : {});
+    setPick(s.myPick || null);
     setForm({
       title: s.title,
       desc: s.desc || '',
-      questions: s.questions.map((q) => ({
-        id: q.id,
-        text: q.text,
-        image: q.image || '',
-        options: q.options.map((o) => ({ ...o }))
-      })),
+      options: (s.options || []).map((o) => ({ ...o })),
       deadline: toLocalInput(s.deadline),
       resultMode: s.resultMode
     });
@@ -88,13 +83,17 @@ export default function SurveyDetailPage({ params }) {
       setErr('问卷已截止，不能再填了');
       return;
     }
+    if (!pick) {
+      setErr('先选一个选项再提交');
+      return;
+    }
     setBusy(true);
     setErr('');
     try {
       const res = await fetch(`/api/surveys/${id}/vote`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers })
+        body: JSON.stringify({ option: pick })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '提交失败');
@@ -104,6 +103,10 @@ export default function SurveyDetailPage({ params }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  function patchFormOption(i, patch) {
+    setForm((f) => ({ ...f, options: f.options.map((o, j) => (j === i ? { ...o, ...patch } : o)) }));
   }
 
   async function saveEdit() {
@@ -116,7 +119,7 @@ export default function SurveyDetailPage({ params }) {
         body: JSON.stringify({
           title: form.title,
           desc: form.desc,
-          questions: form.questions,
+          options: form.options,
           deadline: form.deadline ? new Date(form.deadline).toISOString() : null,
           resultMode: form.resultMode
         })
@@ -188,63 +191,53 @@ export default function SurveyDetailPage({ params }) {
             <h2 className="ballot-detail-title">{survey.title}</h2>
             {survey.desc && <p className="ballot-detail-desc">{survey.desc}</p>}
             <div className="ballot-meta">
-              发起人 {survey.creator?.name || '匿名'} · {survey.questions.length} 题 · {survey.total} 人已填 · 截止{' '}
+              发起人 {survey.creator?.name || '匿名'} · {survey.options.length} 个选项 · {survey.total} 人已填 · 截止{' '}
               {survey.deadlineText}
               {survey.editedAt ? ' · 已修改过' : ''}
             </div>
 
             <ShareBar title={`${survey.title}｜回声问卷`} path={`/surveys/${survey.id}`} />
 
-            {survey.questions.map((q, qi) => (
-              <div className="q-block" key={q.id}>
-                <div className="q-title">
-                  {qi + 1}. {q.text}
-                </div>
-                {q.image && <img className="q-img" src={q.image} alt={q.text} loading="lazy" />}
-                <div className="vote-list">
-                  {q.options.map((o) => {
-                    const picked = answers[q.id] === o.id;
-                    const count = q.counts ? q.counts[o.id] || 0 : null;
-                    const pct = q.counts && survey.total ? Math.round((count / survey.total) * 100) : 0;
-                    return (
-                      <button
-                        key={o.id}
-                        className={`vote-option small ${picked ? 'mine' : ''} ${o.image ? 'has-img' : ''} ${
-                          q.counts ? 'with-bar' : ''
-                        }`}
-                        onClick={() =>
-                          !survey.closed && setAnswers((prev) => ({ ...prev, [q.id]: o.id }))
-                        }
-                        disabled={survey.closed}
-                      >
-                        <span className="vote-dot">{picked ? '●' : '○'}</span>
-                        <span className="vote-body">
-                          {o.image && <img className="vote-img" src={o.image} alt={o.text} loading="lazy" />}
-                          <span className="vote-text">{o.text}</span>
+            <div className="vote-list">
+              {survey.options.map((o) => {
+                const picked = pick === o.id;
+                const count = survey.counts ? survey.counts[o.id] || 0 : null;
+                const pct = survey.counts && survey.total ? Math.round((count / survey.total) * 100) : 0;
+                return (
+                  <button
+                    key={o.id}
+                    className={`vote-option ${picked ? 'mine' : ''} ${o.image ? 'has-img' : ''} ${
+                      survey.counts ? 'with-bar' : ''
+                    }`}
+                    onClick={() => !survey.closed && setPick((prev) => (prev === o.id ? null : o.id))}
+                    disabled={survey.closed}
+                  >
+                    <span className="vote-dot">{picked ? '●' : '○'}</span>
+                    <span className="vote-body">
+                      {o.image && <img className="vote-img" src={o.image} alt={o.text} loading="lazy" />}
+                      <span className="vote-text">{o.text}</span>
+                    </span>
+                    {survey.counts && (
+                      <>
+                        <span className="vote-count">
+                          {count} 人 · {pct}%
                         </span>
-                        {q.counts && (
-                          <>
-                            <span className="vote-count">
-                              {count} 人 · {pct}%
-                            </span>
-                            <span className="vote-bar">
-                              <i style={{ width: `${pct}%` }} />
-                            </span>
-                          </>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+                        <span className="vote-bar">
+                          <i style={{ width: `${pct}%` }} />
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
 
             <div className="ballot-tip">
               {survey.closed
                 ? '问卷已截止，不能再填写或修改。'
                 : survey.voted
-                ? '已经提交过啦，可以改答案再提交一次。'
-                : '每题选一个，填完点提交。填写者之间互相看不到答案。'}
+                ? '已经提交过啦，可以换个选项再提交一次。'
+                : '选一个提交就行。填写者之间互相看不到答案。'}
               {!survey.resultVisible && ' 汇总结果只有发布者能看。'}
             </div>
 
@@ -293,119 +286,43 @@ export default function SurveyDetailPage({ params }) {
                       maxLength={300}
                     />
 
-                    {form.questions.map((q, qi) => (
-                      <div className="q-edit" key={q.id || qi}>
-                        <div className="q-edit-head">
-                          <span>第 {qi + 1} 题</span>
-                          {form.questions.length > 1 && (
-                            <button
-                              className="btn btn-ghost btn-mini"
-                              onClick={() =>
-                                setForm((f) => ({ ...f, questions: f.questions.filter((_, j) => j !== qi) }))
-                              }
-                            >
-                              删除这题
-                            </button>
-                          )}
-                        </div>
+                    <div className="report-label" style={{ marginTop: 12 }}>
+                      选项
+                    </div>
+                    {form.options.map((o, oi) => (
+                      <div key={o.id || oi} className="opt-row">
                         <div className="opt-row-main">
                           <input
                             className="report-input"
-                            value={q.text}
-                            onChange={(e) =>
-                              setForm((f) => ({
-                                ...f,
-                                questions: f.questions.map((x, j) => (j === qi ? { ...x, text: e.target.value } : x))
-                              }))
-                            }
-                            maxLength={80}
+                            value={o.text}
+                            onChange={(e) => patchFormOption(oi, { text: e.target.value })}
+                            placeholder={`选项 ${oi + 1}`}
+                            maxLength={60}
                           />
-                          <OptionImage
-                            value={q.image || ''}
-                            label="题目配图"
-                            onChange={(url) =>
-                              setForm((f) => ({
-                                ...f,
-                                questions: f.questions.map((x, j) => (j === qi ? { ...x, image: url } : x))
-                              }))
-                            }
-                          />
+                          <OptionImage value={o.image || ''} onChange={(url) => patchFormOption(oi, { image: url })} />
+                          {form.options.length > 2 && (
+                            <button
+                              className="btn btn-ghost btn-mini"
+                              onClick={() =>
+                                setForm((f) => ({ ...f, options: f.options.filter((_, j) => j !== oi) }))
+                              }
+                            >
+                              删除
+                            </button>
+                          )}
                         </div>
-                        {q.options.map((o, oi) => (
-                          <div key={o.id || oi} className="opt-row-main" style={{ marginTop: 8 }}>
-                            <input
-                              className="report-input"
-                              value={o.text}
-                              onChange={(e) =>
-                                setForm((f) => ({
-                                  ...f,
-                                  questions: f.questions.map((x, j) =>
-                                    j === qi
-                                      ? {
-                                          ...x,
-                                          options: x.options.map((y, k) =>
-                                            k === oi ? { ...y, text: e.target.value } : y
-                                          )
-                                        }
-                                      : x
-                                  )
-                                }))
-                              }
-                              maxLength={60}
-                            />
-                            <OptionImage
-                              value={o.image || ''}
-                              onChange={(url) =>
-                                setForm((f) => ({
-                                  ...f,
-                                  questions: f.questions.map((x, j) =>
-                                    j === qi
-                                      ? {
-                                          ...x,
-                                          options: x.options.map((y, k) =>
-                                            k === oi ? { ...y, image: url } : y
-                                          )
-                                        }
-                                      : x
-                                  )
-                                }))
-                              }
-                            />
-                            {q.options.length > 2 && (
-                              <button
-                                className="btn btn-ghost btn-mini"
-                                onClick={() =>
-                                  setForm((f) => ({
-                                    ...f,
-                                    questions: f.questions.map((x, j) =>
-                                      j === qi ? { ...x, options: x.options.filter((_, k) => k !== oi) } : x
-                                    )
-                                  }))
-                                }
-                              >
-                                删除
-                              </button>
-                            )}
-                          </div>
-                        ))}
-                        {q.options.length < 8 && (
-                          <button
-                            className="btn btn-ghost btn-mini"
-                            style={{ marginTop: 8 }}
-                            onClick={() =>
-                              setForm((f) => ({
-                                ...f,
-                                questions: f.questions.map((x, j) =>
-                                  j === qi ? { ...x, options: [...x.options, { id: '', text: '' }] } : x
-                                )
-                              }))
-                            }
-                          >
-                            + 加一个选项
-                          </button>
-                        )}
                       </div>
                     ))}
+                    {form.options.length < 10 && (
+                      <button
+                        className="btn btn-ghost btn-mini"
+                        onClick={() =>
+                          setForm((f) => ({ ...f, options: [...f.options, { id: '', text: '', image: '' }] }))
+                        }
+                      >
+                        + 加一个选项
+                      </button>
+                    )}
 
                     <div className="ballot-two">
                       <div>
