@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import LevelCrown from '@/components/LevelCrown';
 import Feed from '@/components/Feed';
 import { initial, avatarStyle } from '@/lib/format';
 
@@ -152,7 +153,7 @@ export default function MePage() {
                   {me.username}
                   {me.role === 'admin' && <span className="badge-admin">管理员</span>}
                 </h1>
-                <p>{me.id ? '我的个人页面' : ''} <span className="ver-badge">V5.84beta</span></p>
+                <p>{me.id ? '我的个人页面' : ''} <span className="ver-badge">V5.85beta</span></p>
                 <Link className="me-hot" href="/hot">🔥 热榜 ›</Link>
                 <div className="me-stats">
                   <span><b>{cache.mine ? cache.mine.length : '—'}</b> 帖子</span>
@@ -169,6 +170,7 @@ export default function MePage() {
                   <span className={`lv-orb lv-${score.level} ${score.tier ? 'lv-plus' : ''}`}>{score.label || `Lv${score.level}`}</span>
                   <div className="lv-main">
                     <div className="lv-name">
+                      <LevelCrown tier={score.tier} size="lg" />
                       {score.name}
                       <span className="lv-points">{score.points} 积分</span>
                     </div>

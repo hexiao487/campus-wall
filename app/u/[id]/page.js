@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import LevelCrown from '@/components/LevelCrown';
 import { useParams } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
 import PostCard from '@/components/PostCard';
@@ -159,6 +160,7 @@ export default function UserProfilePage() {
                 {u.role === 'admin' && u.username !== '管理员' && <span className="badge-admin">管理员</span>}
                 {profile.score && (
                   <span className={`lv-chip lv-${profile.score.level} ${profile.score.tier ? 'lv-plus' : ''}`}>
+                    <LevelCrown tier={profile.score.tier} />
                     {profile.score.label || `Lv${profile.score.level}`} {profile.score.name} · {profile.score.points} 积分
                   </span>
                 )}

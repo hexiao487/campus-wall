@@ -4760,3 +4760,90 @@ a.user-chip:active {
 .lv-orb.lv-plus {
   box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.14), 0 6px 20px rgba(0, 0, 0, 0.22);
 }
+
+/* ===== V5.85beta：Lv6 加号段位的金色小皇冠，加号越多越豪华 ===== */
+.lv-chip,
+.lv-orb,
+.lv-name {
+  position: relative;
+}
+.lv-crown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -1px;
+  margin-right: 5px;
+  line-height: 0;
+}
+.lv-crown svg {
+  width: 15px;
+  height: 12px;
+  display: block;
+}
+.lv-crown.crown-lg svg {
+  width: 18px;
+  height: 14px;
+}
+/* Lv6+：素金，一点柔光 */
+.lv-crown.crown-1 svg {
+  filter: drop-shadow(0 1px 1px rgba(160, 110, 0, 0.28));
+}
+/* Lv6++：加亮 + 一圈金色光晕 */
+.lv-crown.crown-2 svg {
+  filter: drop-shadow(0 0 3px rgba(245, 196, 67, 0.75)) drop-shadow(0 1px 2px rgba(160, 110, 0, 0.32));
+}
+/* Lv6+++：最亮，带呼吸光 + 闪光点 */
+.lv-crown.crown-3 svg {
+  filter: drop-shadow(0 0 5px rgba(255, 199, 61, 0.95)) drop-shadow(0 1px 2px rgba(160, 110, 0, 0.35));
+  animation: crownGlow 2.6s ease-in-out infinite;
+}
+@keyframes crownGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 199, 61, 0.8)) drop-shadow(0 1px 2px rgba(160, 110, 0, 0.3));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(255, 214, 102, 1)) drop-shadow(0 1px 3px rgba(160, 110, 0, 0.4));
+  }
+}
+.crown-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8dc 0%, #ffd75e 60%, rgba(255, 215, 94, 0) 100%);
+  animation: crownSpark 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.crown-spark.sp-1 {
+  top: -2px;
+  right: -2px;
+}
+.crown-spark.sp-2 {
+  top: 2px;
+  left: -3px;
+  animation-delay: 0.7s;
+}
+.crown-spark.sp-3 {
+  bottom: -1px;
+  right: 1px;
+  animation-delay: 1.4s;
+}
+@keyframes crownSpark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-crown.crown-3 svg,
+  .crown-spark {
+    animation: none;
+  }
+}

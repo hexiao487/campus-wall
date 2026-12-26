@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import SiteHeader from '@/components/SiteHeader';
+import LevelCrown from '@/components/LevelCrown';
 import { imgSrc } from '@/lib/img';
 import { parseImages } from '@/lib/images';
 import { isVideo, mediaSrc, posterSrc, videoMime } from '@/lib/media';
@@ -213,7 +214,12 @@ export default function PostDetailPage() {
                 <b>
                   {post.author_name}
                   {showBadge && <span className="badge-admin">管理员</span>}
-                  {authorScore && <span className={`lv-chip lv-${authorScore.level} ${authorScore.tier ? 'lv-plus' : ''}`}>{authorScore.label || `Lv${authorScore.level}`} {authorScore.name}</span>}
+                  {authorScore && (
+                    <span className={`lv-chip lv-${authorScore.level} ${authorScore.tier ? 'lv-plus' : ''}`}>
+                      <LevelCrown tier={authorScore.tier} />
+                      {authorScore.label || `Lv${authorScore.level}`} {authorScore.name}
+                    </span>
+                  )}
                 </b>
                 <span>{timeAgo(post.created_at)}</span>
               </div>
