@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/auth';
 import {
   POLL_KEY,
   RESULT_MODES,
+  cleanImage,
   cleanText,
   cleanMultiText,
   parseDeadline,
@@ -37,10 +38,14 @@ export async function POST(request) {
     const desc = cleanMultiText(body.desc, 300);
     const rawOptions = Array.isArray(body.options) ? body.options : [];
     const options = rawOptions
-      .map((o) => cleanText(o, 60))
+      .map((o) => {
+        const text = cleanText(typeof o === 'string' ? o : o && o.text, 60);
+        const image = cleanImage(typeof o === 'string' ? '' : o && o.image);
+        if (!text && !image) return null;
+        return { id: uid('o_'), text: text || '看图选这个', image };
+      })
       .filter(Boolean)
-      .slice(0, 10)
-      .map((text) => ({ id: uid('o_'), text }));
+      .slice(0, 10);
 
     if (!title) return NextResponse.json({ error: '给投票起个标题吧' }, { status: 400 });
     if (options.length < 2) return NextResponse.json({ error: '至少要有两个选项' }, { status: 400 });

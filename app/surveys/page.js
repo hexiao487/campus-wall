@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import OptionImage from '@/components/OptionImage';
 
 const MODES = [
   { key: 'never', label: '填写者看不到结果' },
@@ -10,7 +11,8 @@ const MODES = [
   { key: 'after_vote', label: '填完就能看汇总' }
 ];
 
-const emptyQuestion = () => ({ text: '', options: ['', ''] });
+// options 是 [{text, image}]，题目本身也可带一张图
+const emptyQuestion = () => ({ text: '', image: '', options: [{ text: '', image: '' }, { text: '', image: '' }] });
 
 export default function SurveysPage() {
   const [me, setMe] = useState(null);
@@ -145,25 +147,40 @@ export default function SurveysPage() {
                     </button>
                   )}
                 </div>
-                <input
-                  className="report-input"
-                  value={q.text}
-                  onChange={(e) => patchQuestion(qi, { text: e.target.value })}
-                  placeholder="题目内容"
-                  maxLength={80}
-                />
+                <div className="opt-row-main">
+                  <input
+                    className="report-input"
+                    value={q.text}
+                    onChange={(e) => patchQuestion(qi, { text: e.target.value })}
+                    placeholder="题目内容"
+                    maxLength={80}
+                  />
+                  <OptionImage
+                    value={q.image || ''}
+                    label="题目配图"
+                    onChange={(url) => patchQuestion(qi, { image: url })}
+                  />
+                </div>
                 {q.options.map((o, oi) => (
-                  <div key={oi} style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <div key={oi} className="opt-row-main" style={{ marginTop: 8 }}>
                     <input
                       className="report-input"
-                      value={o}
+                      value={o.text}
                       onChange={(e) =>
                         patchQuestion(qi, {
-                          options: q.options.map((x, j) => (j === oi ? e.target.value : x))
+                          options: q.options.map((x, j) => (j === oi ? { ...x, text: e.target.value } : x))
                         })
                       }
-                      placeholder={`选项 ${oi + 1}`}
+                      placeholder={o.image ? `选项 ${oi + 1}（图片问卷，可留空）` : `选项 ${oi + 1}`}
                       maxLength={60}
+                    />
+                    <OptionImage
+                      value={o.image}
+                      onChange={(url) =>
+                        patchQuestion(qi, {
+                          options: q.options.map((x, j) => (j === oi ? { ...x, image: url } : x))
+                        })
+                      }
                     />
                     {q.options.length > 2 && (
                       <button
@@ -181,7 +198,7 @@ export default function SurveysPage() {
                   <button
                     className="btn btn-ghost btn-mini"
                     style={{ marginTop: 8 }}
-                    onClick={() => patchQuestion(qi, { options: [...q.options, ''] })}
+                    onClick={() => patchQuestion(qi, { options: [...q.options, { text: '', image: '' }] })}
                   >
                     + 加一个选项
                   </button>
@@ -252,6 +269,23 @@ export default function SurveysPage() {
               <div className="ballot-meta">
                 {s.questions.length} 题 · {s.total} 人已填 · {s.deadlineText}
               </div>
+              {(() => {
+                const imgs = [];
+                s.questions.forEach((q) => {
+                  if (q.image) imgs.push(q.image);
+                  (q.options || []).forEach((o) => {
+                    if (o.image && imgs.length < 4) imgs.push(o.image);
+                  });
+                });
+                if (!imgs.length) return null;
+                return (
+                  <div className="opt-thumbs">
+                    {imgs.slice(0, 4).map((src, k) => (
+                      <img key={k} src={src} alt="" />
+                    ))}
+                  </div>
+                );
+              })()}
             </Link>
           ))
         )}

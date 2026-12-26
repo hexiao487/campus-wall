@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import ShareBar from '@/components/ShareBar';
+import OptionImage from '@/components/OptionImage';
 
 const MODES = [
   { key: 'never', label: '填写者看不到结果' },
@@ -35,7 +37,12 @@ export default function SurveyDetailPage({ params }) {
     setForm({
       title: s.title,
       desc: s.desc || '',
-      questions: s.questions.map((q) => ({ id: q.id, text: q.text, options: q.options.map((o) => ({ ...o })) })),
+      questions: s.questions.map((q) => ({
+        id: q.id,
+        text: q.text,
+        image: q.image || '',
+        options: q.options.map((o) => ({ ...o }))
+      })),
       deadline: toLocalInput(s.deadline),
       resultMode: s.resultMode
     });
@@ -186,11 +193,14 @@ export default function SurveyDetailPage({ params }) {
               {survey.editedAt ? ' · 已修改过' : ''}
             </div>
 
+            <ShareBar title={`${survey.title}｜回声问卷`} path={`/surveys/${survey.id}`} />
+
             {survey.questions.map((q, qi) => (
               <div className="q-block" key={q.id}>
                 <div className="q-title">
                   {qi + 1}. {q.text}
                 </div>
+                {q.image && <img className="q-img" src={q.image} alt={q.text} loading="lazy" />}
                 <div className="vote-list">
                   {q.options.map((o) => {
                     const picked = answers[q.id] === o.id;
@@ -206,7 +216,10 @@ export default function SurveyDetailPage({ params }) {
                         disabled={survey.closed}
                       >
                         <span className="vote-dot">{picked ? '●' : '○'}</span>
-                        <span className="vote-text">{o.text}</span>
+                        <span className="vote-body">
+                          {o.image && <img className="vote-img" src={o.image} alt={o.text} loading="lazy" />}
+                          <span className="vote-text">{o.text}</span>
+                        </span>
                         {q.counts && (
                           <>
                             <span className="vote-count">
@@ -293,19 +306,31 @@ export default function SurveyDetailPage({ params }) {
                             </button>
                           )}
                         </div>
-                        <input
-                          className="report-input"
-                          value={q.text}
-                          onChange={(e) =>
-                            setForm((f) => ({
-                              ...f,
-                              questions: f.questions.map((x, j) => (j === qi ? { ...x, text: e.target.value } : x))
-                            }))
-                          }
-                          maxLength={80}
-                        />
+                        <div className="opt-row-main">
+                          <input
+                            className="report-input"
+                            value={q.text}
+                            onChange={(e) =>
+                              setForm((f) => ({
+                                ...f,
+                                questions: f.questions.map((x, j) => (j === qi ? { ...x, text: e.target.value } : x))
+                              }))
+                            }
+                            maxLength={80}
+                          />
+                          <OptionImage
+                            value={q.image || ''}
+                            label="题目配图"
+                            onChange={(url) =>
+                              setForm((f) => ({
+                                ...f,
+                                questions: f.questions.map((x, j) => (j === qi ? { ...x, image: url } : x))
+                              }))
+                            }
+                          />
+                        </div>
                         {q.options.map((o, oi) => (
-                          <div key={o.id || oi} style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                          <div key={o.id || oi} className="opt-row-main" style={{ marginTop: 8 }}>
                             <input
                               className="report-input"
                               value={o.text}
@@ -325,6 +350,24 @@ export default function SurveyDetailPage({ params }) {
                                 }))
                               }
                               maxLength={60}
+                            />
+                            <OptionImage
+                              value={o.image || ''}
+                              onChange={(url) =>
+                                setForm((f) => ({
+                                  ...f,
+                                  questions: f.questions.map((x, j) =>
+                                    j === qi
+                                      ? {
+                                          ...x,
+                                          options: x.options.map((y, k) =>
+                                            k === oi ? { ...y, image: url } : y
+                                          )
+                                        }
+                                      : x
+                                  )
+                                }))
+                              }
                             />
                             {q.options.length > 2 && (
                               <button

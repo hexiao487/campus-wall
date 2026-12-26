@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/auth';
 import {
   SURVEY_KEY,
   RESULT_MODES,
+  cleanImage,
   cleanText,
   cleanMultiText,
   parseDeadline,
@@ -42,13 +43,18 @@ export async function POST(request) {
     const questions = [];
     for (const raw of rawQuestions.slice(0, 8)) {
       const qText = cleanText(raw && raw.text, 80);
+      const qImage = cleanImage(raw && raw.image);
       const opts = (Array.isArray(raw && raw.options) ? raw.options : [])
-        .map((o) => cleanText(o, 60))
+        .map((o) => {
+          const text = cleanText(typeof o === 'string' ? o : o && o.text, 60);
+          const image = cleanImage(typeof o === 'string' ? '' : o && o.image);
+          if (!text && !image) return null;
+          return { id: uid('so_'), text: text || '看图选这个', image };
+        })
         .filter(Boolean)
-        .slice(0, 8)
-        .map((text) => ({ id: uid('so_'), text }));
+        .slice(0, 8);
       if (!qText || opts.length < 2) continue;
-      questions.push({ id: uid('sq_'), text: qText, options: opts });
+      questions.push({ id: uid('sq_'), text: qText, image: qImage, options: opts });
     }
     if (!questions.length) {
       return NextResponse.json({ error: '至少需要一道题，且每题两个选项' }, { status: 400 });

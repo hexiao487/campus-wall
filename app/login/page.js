@@ -80,7 +80,8 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '登录失败');
-      router.push('/');
+      // 管理员用邮箱登录后直接进管理后台
+      router.push(data.user?.role === 'admin' ? '/admin' : '/');
     } catch (e2) {
       setErr(e2.message);
     } finally {
@@ -103,7 +104,7 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '操作失败');
-      router.push('/');
+      router.push(data.user?.role === 'admin' ? '/admin' : '/');
     } catch (e2) {
       setErr(e2.message);
     } finally {
@@ -123,7 +124,7 @@ export default function LoginPage() {
         <Link className="brand" href="/">
           <span className="brand-logo">回</span>
           回声
-          <span className="ver-badge">V5.57beta</span>
+          <span className="ver-badge">V5.6beta</span>
         </Link>
       </div>
 

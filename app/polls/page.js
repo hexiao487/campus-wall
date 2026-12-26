@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import OptionImage from '@/components/OptionImage';
 
 const MODES = [
   { key: 'after_vote', label: '投完就能看结果' },
@@ -20,7 +21,8 @@ export default function PollsPage() {
 
   const [title, setTitle] = useState('');
   const [desc, setDesc] = useState('');
-  const [options, setOptions] = useState(['', '']);
+  // 每个选项是 {text, image}
+  const [options, setOptions] = useState([{ text: '', image: '' }, { text: '', image: '' }]);
   const [deadline, setDeadline] = useState('');
   const [resultMode, setResultMode] = useState('after_vote');
 
@@ -73,7 +75,7 @@ export default function PollsPage() {
       if (!res.ok) throw new Error(data.error || '发起失败');
       setTitle('');
       setDesc('');
-      setOptions(['', '']);
+      setOptions([{ text: '', image: '' }, { text: '', image: '' }]);
       setDeadline('');
       setResultMode('after_vote');
       setOpen(false);
@@ -136,26 +138,39 @@ export default function PollsPage() {
               选项（2–10 个）
             </div>
             {options.map((o, i) => (
-              <div key={i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                <input
-                  className="report-input"
-                  value={o}
-                  onChange={(e) => setOptions((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
-                  placeholder={`选项 ${i + 1}`}
-                  maxLength={60}
-                />
-                {options.length > 2 && (
-                  <button
-                    className="btn btn-ghost btn-mini"
-                    onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}
-                  >
-                    删除
-                  </button>
-                )}
+              <div key={i} className="opt-row">
+                <div className="opt-row-main">
+                  <input
+                    className="report-input"
+                    value={o.text}
+                    onChange={(e) =>
+                      setOptions((prev) => prev.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))
+                    }
+                    placeholder={o.image ? `选项 ${i + 1}（图片投票，可留空）` : `选项 ${i + 1}`}
+                    maxLength={60}
+                  />
+                  <OptionImage
+                    value={o.image}
+                    onChange={(url) =>
+                      setOptions((prev) => prev.map((x, j) => (j === i ? { ...x, image: url } : x)))
+                    }
+                  />
+                  {options.length > 2 && (
+                    <button
+                      className="btn btn-ghost btn-mini"
+                      onClick={() => setOptions((prev) => prev.filter((_, j) => j !== i))}
+                    >
+                      删除
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
             {options.length < 10 && (
-              <button className="btn btn-ghost btn-mini" onClick={() => setOptions((prev) => [...prev, ''])}>
+              <button
+                className="btn btn-ghost btn-mini"
+                onClick={() => setOptions((prev) => [...prev, { text: '', image: '' }])}
+              >
                 + 加一个选项
               </button>
             )}
@@ -215,6 +230,19 @@ export default function PollsPage() {
               <div className="ballot-meta">
                 {p.options.length} 个选项 · {p.total} 人已投 · {p.deadlineText}
               </div>
+              {p.options.some((o) => o.image) && (
+                <div className="opt-thumbs">
+                  {p.options
+                    .filter((o) => o.image)
+                    .slice(0, 4)
+                    .map((o) => (
+                      <img key={o.id} src={o.image} alt={o.text} />
+                    ))}
+                  {p.options.filter((o) => o.image).length > 4 && (
+                    <span className="opt-thumbs-more">+{p.options.filter((o) => o.image).length - 4}</span>
+                  )}
+                </div>
+              )}
               {p.resultVisible && p.countsArr && (
                 <div className="ballot-bars">
                   {p.countsArr.map((c) => {

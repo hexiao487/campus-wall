@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/auth';
 import {
   POLL_KEY,
   RESULT_MODES,
+  cleanImage,
   cleanText,
   cleanMultiText,
   parseDeadline,
@@ -57,12 +58,13 @@ export async function PATCH(request, { params }) {
       for (const raw of body.options.slice(0, 10)) {
         const id = raw && raw.id ? String(raw.id) : '';
         const text = cleanText(raw && raw.text != null ? raw.text : raw, 60);
-        if (!text) continue;
+        const image = cleanImage(raw && raw.image);
+        if (!text && !image) continue;
         const exists = id && item.options.some((o) => o.id === id);
         const nextId = exists ? id : uid('o_');
         if (seen.has(nextId)) continue;
         seen.add(nextId);
-        kept.push({ id: nextId, text });
+        kept.push({ id: nextId, text: text || '看图选这个', image });
       }
       if (kept.length < 2) return NextResponse.json({ error: '至少要有两个选项' }, { status: 400 });
       item.options = kept;

@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import ShareBar from '@/components/ShareBar';
+import OptionImage from '@/components/OptionImage';
 
 const MODES = [
   { key: 'after_vote', label: '投完就能看结果' },
@@ -182,6 +184,8 @@ export default function PollDetailPage({ params }) {
                 {poll.editedAt ? ' · 已修改过' : ''}
               </div>
 
+              <ShareBar title={`${poll.title}｜回声投票`} path={`/polls/${poll.id}`} />
+
               <div className="vote-list">
                 {poll.options.map((o) => {
                   const count = poll.counts ? poll.counts[o.id] || 0 : 0;
@@ -195,7 +199,10 @@ export default function PollDetailPage({ params }) {
                       disabled={busy || poll.closed}
                     >
                       <span className="vote-dot">{mine ? '●' : '○'}</span>
-                      <span className="vote-text">{o.text}</span>
+                      <span className="vote-body">
+                        {o.image && <img className="vote-img" src={o.image} alt={o.text} loading="lazy" />}
+                        <span className="vote-text">{o.text}</span>
+                      </span>
                       {poll.resultVisible && (
                         <>
                           <span className="vote-count">
@@ -260,7 +267,7 @@ export default function PollDetailPage({ params }) {
                         选项（删掉的选项票数也会一起清掉）
                       </div>
                       {form.options.map((o, i) => (
-                        <div key={o.id || i} style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                        <div key={o.id || i} className="opt-row-main" style={{ marginBottom: 8 }}>
                           <input
                             className="report-input"
                             value={o.text}
@@ -271,6 +278,15 @@ export default function PollDetailPage({ params }) {
                               }))
                             }
                             maxLength={60}
+                          />
+                          <OptionImage
+                            value={o.image || ''}
+                            onChange={(url) =>
+                              setForm((f) => ({
+                                ...f,
+                                options: f.options.map((x, j) => (j === i ? { ...x, image: url } : x))
+                              }))
+                            }
                           />
                           {form.options.length > 2 && (
                             <button

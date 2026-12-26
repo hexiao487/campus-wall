@@ -4,6 +4,7 @@ import { getSessionUser } from '@/lib/auth';
 import {
   SURVEY_KEY,
   RESULT_MODES,
+  cleanImage,
   cleanText,
   cleanMultiText,
   parseDeadline,
@@ -56,21 +57,28 @@ export async function PATCH(request, { params }) {
       for (const raw of body.questions.slice(0, 8)) {
         const qId = raw && raw.id ? String(raw.id) : '';
         const qText = cleanText(raw && raw.text, 80);
+        const qImage = cleanImage(raw && raw.image);
         const old = qId ? item.questions.find((q) => q.id === qId) : null;
         const opts = [];
         const seen = new Set();
         for (const o of Array.isArray(raw && raw.options) ? raw.options : []) {
           const oId = o && o.id ? String(o.id) : '';
           const oText = cleanText(o && o.text != null ? o.text : o, 60);
-          if (!oText) continue;
+          const oImage = cleanImage(o && o.image);
+          if (!oText && !oImage) continue;
           const exists = oId && old && old.options.some((x) => x.id === oId);
           const nextId = exists ? oId : uid('so_');
           if (seen.has(nextId)) continue;
           seen.add(nextId);
-          opts.push({ id: nextId, text: oText });
+          opts.push({ id: nextId, text: oText || '看图选这个', image: oImage });
         }
         if (!qText || opts.length < 2) continue;
-        nextQuestions.push({ id: old ? old.id : uid('sq_'), text: qText, options: opts.slice(0, 8) });
+        nextQuestions.push({
+          id: old ? old.id : uid('sq_'),
+          text: qText,
+          image: qImage,
+          options: opts.slice(0, 8)
+        });
       }
       if (!nextQuestions.length) return NextResponse.json({ error: '至少保留一道有效题目' }, { status: 400 });
       item.questions = nextQuestions;
