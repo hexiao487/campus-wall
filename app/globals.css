@@ -4501,3 +4501,20 @@ a.user-chip:active {
   background: #0a0a0a;
   border-radius: 999px;
 }
+
+/* 列表票数条：加大行距，避免看成下划线 */
+.ballot-item .ballot-bars {
+  margin-top: 16px;
+}
+.ballot-item .bar-top {
+  margin-bottom: 7px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.ballot-item .bar-line {
+  margin-bottom: 14px;
+}
+.ballot-item .bar-track {
+  height: 6px;
+  background: rgba(10, 10, 10, 0.07);
+}
