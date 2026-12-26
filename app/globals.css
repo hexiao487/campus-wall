@@ -4363,3 +4363,9 @@ a.user-chip:active {
   padding: 12px 2px 4px;
   flex-wrap: wrap;
 }
+
+/* V5.54beta：后台按钮文字不换行 */
+.admin-tabs + .card .btn,
+.row .btn {
+  white-space: nowrap;
+}
