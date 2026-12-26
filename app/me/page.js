@@ -152,7 +152,7 @@ export default function MePage() {
                   {me.username}
                   {me.role === 'admin' && <span className="badge-admin">管理员</span>}
                 </h1>
-                <p>{me.id ? '我的个人页面' : ''} <span className="ver-badge">V5.74beta</span></p>
+                <p>{me.id ? '我的个人页面' : ''} <span className="ver-badge">V5.84beta</span></p>
                 <Link className="me-hot" href="/hot">🔥 热榜 ›</Link>
                 <div className="me-stats">
                   <span><b>{cache.mine ? cache.mine.length : '—'}</b> 帖子</span>
@@ -166,7 +166,7 @@ export default function MePage() {
             {score && (
               <div className="lv-card">
                 <div className="lv-head">
-                  <span className={`lv-orb lv-${score.level}`}>Lv{score.level}</span>
+                  <span className={`lv-orb lv-${score.level} ${score.tier ? 'lv-plus' : ''}`}>{score.label || `Lv${score.level}`}</span>
                   <div className="lv-main">
                     <div className="lv-name">
                       {score.name}
@@ -176,7 +176,9 @@ export default function MePage() {
                       <i style={{ width: `${score.progress}%` }} />
                     </div>
                     <div className="lv-sub">
-                      {score.next ? `再 ${score.need} 积分升到 Lv${score.level + 1}` : '已到最高等级'}
+                      {score.next
+                        ? `再 ${score.need} 积分升到 ${score.nextLabel || `Lv${score.level + 1}`}`
+                        : '已到最高段位 Lv6+++'}
                     </div>
                   </div>
                   <button

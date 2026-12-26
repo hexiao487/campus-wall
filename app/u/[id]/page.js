@@ -158,8 +158,8 @@ export default function UserProfilePage() {
                 {u.username}
                 {u.role === 'admin' && u.username !== '管理员' && <span className="badge-admin">管理员</span>}
                 {profile.score && (
-                  <span className={`lv-chip lv-${profile.score.level}`}>
-                    Lv{profile.score.level} {profile.score.name} · {profile.score.points} 积分
+                  <span className={`lv-chip lv-${profile.score.level} ${profile.score.tier ? 'lv-plus' : ''}`}>
+                    {profile.score.label || `Lv${profile.score.level}`} {profile.score.name} · {profile.score.points} 积分
                   </span>
                 )}
               </div>

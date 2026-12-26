@@ -213,7 +213,7 @@ export default function PostDetailPage() {
                 <b>
                   {post.author_name}
                   {showBadge && <span className="badge-admin">管理员</span>}
-                  {authorScore && <span className={`lv-chip lv-${authorScore.level}`}>Lv{authorScore.level} {authorScore.name}</span>}
+                  {authorScore && <span className={`lv-chip lv-${authorScore.level} ${authorScore.tier ? 'lv-plus' : ''}`}>{authorScore.label || `Lv${authorScore.level}`} {authorScore.name}</span>}
                 </b>
                 <span>{timeAgo(post.created_at)}</span>
               </div>

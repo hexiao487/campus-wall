@@ -4745,3 +4745,18 @@ a.user-chip:active {
   text-align: left;
   margin-top: 6px;
 }
+
+/* ===== V5.84beta：Lv6 之后的加号段位（Lv6+ / ++ / +++） ===== */
+.lv-chip.lv-plus,
+.lv-orb.lv-plus {
+  background: linear-gradient(135deg, #111 0%, #3a3a3a 60%, #111 100%);
+  color: #fff;
+  border: 1px solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.12), 0 2px 10px rgba(0, 0, 0, 0.18);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+.lv-orb.lv-plus {
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.14), 0 6px 20px rgba(0, 0, 0, 0.22);
+}
