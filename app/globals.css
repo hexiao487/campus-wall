@@ -4447,3 +4447,18 @@ a.user-chip:active {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(238, 238, 240, 0.82) 100%);
   color: #0a0a0a;
 }
+
+/* 票数进度改成底部细条，避免选中项整块发灰 */
+.vote-option .vote-bar {
+  height: 5px;
+  bottom: 0;
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+}
+.vote-option .vote-bar i {
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.16);
+}
+.vote-option.mine .vote-bar i {
+  background: rgba(10, 10, 10, 0.34);
+}
