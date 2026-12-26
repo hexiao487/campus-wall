@@ -183,7 +183,6 @@ export default function UserProfilePage() {
               {rel.friend ? (
                 <>
                   <Link className="btn btn-primary" href={`/messages/${u.id}`}>发私信</Link>
-                  <Link className="btn btn-ghost" href={`/ptt?with=${u.id}`}>开对讲机</Link>
                 </>
               ) : rel.pendingOut ? (
                 <span className="tag-muted">好友申请已发出</span>

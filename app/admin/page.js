@@ -272,20 +272,30 @@ export default function AdminPage() {
                 <div className="row" key={r.id}>
                   <div className="row-main">
                     <div className="row-title">
-                      {r.byName} 举报
+                      <span className="ballot-state">{r.typeLabel || '举报'}</span> {r.category || ''} ·{' '}
+                      {r.anonymous === false ? r.byName : '匿名'}
                       {r.done && <span className="tag-ok">已处理</span>}
                     </div>
                     <div className="row-sub">
-                      理由：{r.reason} · {r.post ? `帖子：${(r.post.content || r.post.author_name || '').slice(0, 40)}` : '帖子已删除'}
+                      对象：{r.targetLabel || (r.post ? `帖子：${(r.post.content || r.post.author_name || '').slice(0, 40)}` : '—')}
+                      <br />
+                      详情：{r.detail || r.reason || '（未填写）'}
+                      {r.contact ? ` · 联系：${r.contact}` : ''}
+                      <br />
+                      <span style={{ opacity: 0.65 }}>
+                        {r.id} · {r.delivered ? `邮件${r.delivered.email ? '✓' : '×'} 私信${r.delivered.dm ? '✓' : '×'}` : ''}
+                      </span>
                     </div>
                   </div>
                   {!r.done && (
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button className="btn btn-danger btn-mini" onClick={() => resolveReport(r, true)}>
-                        删帖
-                      </button>
+                      {r.postId && (
+                        <button className="btn btn-danger btn-mini" onClick={() => resolveReport(r, true)}>
+                          删帖
+                        </button>
+                      )}
                       <button className="btn btn-ghost btn-mini" onClick={() => resolveReport(r, false)}>
-                        忽略
+                        {r.postId ? '忽略' : '标记已处理'}
                       </button>
                     </div>
                   )}

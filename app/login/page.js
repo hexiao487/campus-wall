@@ -123,7 +123,7 @@ export default function LoginPage() {
         <Link className="brand" href="/">
           <span className="brand-logo">回</span>
           回声
-          <span className="ver-badge">V5.41beta</span>
+          <span className="ver-badge">V5.51beta</span>
         </Link>
       </div>
 

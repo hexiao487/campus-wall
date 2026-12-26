@@ -13,7 +13,6 @@ const HOLD = 24000;
 function preview(m) {
   if (m.kind === 'image') return '[图片]';
   if (m.kind === 'audio') return '[语音]';
-  if (m.kind === 'ptt_invite') return '[对讲机邀请]';
   return (m.content || '').slice(0, 120);
 }
 

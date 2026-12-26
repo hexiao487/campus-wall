@@ -193,14 +193,6 @@ export default function DmRoomPage() {
     }
   }
 
-  async function invitePtt() {
-    try {
-      await send({ kind: 'ptt_invite', content: '邀请你一起用对讲机' });
-    } catch (e) {
-      setErr(e.message);
-    }
-  }
-
   const bubbles = messages.map((m) => {
     const mine = m.sender_id === me?.id;
     return (
@@ -222,12 +214,6 @@ export default function DmRoomPage() {
               <audio controls src={m.audio_url} preload="none" />
               <span className="post-time">{m.audio_seconds || 1}"</span>
             </div>
-          )}
-          {m.kind === 'ptt_invite' && (
-            <Link className="dm-ptt-invite" href={`/ptt?with=${mine ? m.receiver_id : m.sender_id}`}>
-              <strong>🎙 对讲机邀请</strong>
-              <span>点这里进频道，按住说话就能实时听见对方</span>
-            </Link>
           )}
           <div className="dm-time">{timeAgo(m.created_at)}</div>
         </div>
@@ -278,9 +264,7 @@ export default function DmRoomPage() {
               )}
             </div>
             <div className="room-sub">
-              {peer ? (
-                <Link href={`/ptt?with=${peerId}`}>🎙 和 TA 开对讲机</Link>
-              ) : '对方不存在'}
+              {peer ? '私信消息只你们两个人能看到' : '对方不存在'}
             </div>
           </div>
         </div>
@@ -316,10 +300,6 @@ export default function DmRoomPage() {
           <button className="btn btn-primary btn-mini" onClick={sendText} disabled={sending || !text.trim()}>
             发送
           </button>
-        </div>
-
-        <div style={{ textAlign: 'center', marginTop: 10 }}>
-          <button className="btn btn-ghost btn-mini" onClick={invitePtt}>🎙 邀请 TA 用对讲机</button>
         </div>
       </div>
     </>

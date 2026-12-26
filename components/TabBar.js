@@ -29,11 +29,10 @@ const ICONS = {
       <path d="M5 8.5 12 13l7-4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   ),
-  ptt: (
+  polls: (
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
-      <rect x="9" y="3.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-      <path d="M5.5 12a6.5 6.5 0 0 0 13 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M12 18.5v2.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 9.5h8M8 14.5h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   ),
   me: (
@@ -102,7 +101,13 @@ export default function TabBar({ me }) {
         pathname.startsWith('/friends'),
       badge: unread.dm + unread.mention
     },
-    { key: 'ptt', href: '/ptt', label: '对讲机', icon: ICONS.ptt, active: pathname.startsWith('/ptt') },
+    {
+      key: 'polls',
+      href: '/polls',
+      label: '投票',
+      icon: ICONS.polls,
+      active: pathname.startsWith('/polls') || pathname.startsWith('/surveys')
+    },
     { key: 'me', href: '/me', label: '我的', icon: ICONS.me, active: pathname.startsWith('/me') }
   ];
 

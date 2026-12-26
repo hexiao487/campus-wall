@@ -15,6 +15,8 @@ export default function HomePage() {
   const [notice, setNotice] = useState('');
   const [savedIds, setSavedIds] = useState([]);
   const [pinned, setPinned] = useState([]);
+  const [activePolls, setActivePolls] = useState([]);
+  const [activeSurveys, setActiveSurveys] = useState([]);
 
   const loadMe = useCallback(async () => {
     try {
@@ -62,6 +64,17 @@ export default function HomePage() {
           const d = await sv.json();
           setSavedIds(d.ids || []);
         }
+      } catch {
+        /* 忽略 */
+      }
+
+      try {
+        const [pl, sv] = await Promise.all([
+          fetch('/api/polls', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/surveys', { cache: 'no-store' }).then((r) => r.json())
+        ]);
+        setActivePolls((pl.polls || []).filter((p) => !p.closed).slice(0, 3));
+        setActiveSurveys((sv.surveys || []).filter((s) => !s.closed).slice(0, 3));
       } catch {
         /* 忽略 */
       }
@@ -168,20 +181,8 @@ export default function HomePage() {
       window.location.href = '/login';
       return;
     }
-    const reason = window.prompt('举报这条帖子的理由（可留空，直接确定即可）', '');
-    if (reason === null) return;
-    try {
-      const res = await fetch('/api/reports', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ postId: post.id, reason })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || '举报失败');
-      setNotice('已提交举报，管理员会尽快处理');
-    } catch (e) {
-      setNotice(e.message);
-    }
+    const label = `帖子：${(post.content || post.author_name || '（图片帖）').slice(0, 60)}`;
+    window.location.href = `/report?postId=${encodeURIComponent(post.id)}&label=${encodeURIComponent(label)}`;
   }
 
   async function togglePin(post) {
@@ -217,10 +218,62 @@ export default function HomePage() {
         <div className="hero">
           <h1>
             回<span>声</span>
-            <span className="ver-badge hero-ver">V5.41beta</span>
+            <span className="ver-badge hero-ver">V5.51beta</span>
           </h1>
           <p>把想说的话贴上来，会有人听见。</p>
         </div>
+
+        <div className="hub-grid">
+          <Link href="/report" className="hub-card">
+            <span className="hub-ico">!</span>
+            <span className="hub-title">举报 · 投诉</span>
+            <span className="hub-sub">直达管理员邮箱与私信</span>
+          </Link>
+          <Link href="/polls" className="hub-card">
+            <span className="hub-ico">◐</span>
+            <span className="hub-title">投票</span>
+            <span className="hub-sub">
+              {activePolls.length > 0 ? `${activePolls.length} 个进行中` : '发起或参与一个投票'}
+            </span>
+          </Link>
+          <Link href="/surveys" className="hub-card">
+            <span className="hub-ico">▤</span>
+            <span className="hub-title">问卷</span>
+            <span className="hub-sub">
+              {activeSurveys.length > 0 ? `${activeSurveys.length} 份开放中` : '发起或填写一份问卷'}
+            </span>
+          </Link>
+        </div>
+
+        {(activePolls.length > 0 || activeSurveys.length > 0) && (
+          <div className="ballot-strip">
+            <div className="section-title">正在收集意见</div>
+            {activePolls.map((p) => (
+              <Link className="ballot-row" href={`/polls/${p.id}`} key={p.id}>
+                <span className="ballot-tag">投票</span>
+                <span className="ballot-row-main">
+                  <b>{p.title}</b>
+                  <i>
+                    {p.total} 人已投 · {p.deadlineText}
+                  </i>
+                </span>
+                <span className="ballot-row-go">去投 →</span>
+              </Link>
+            ))}
+            {activeSurveys.map((s) => (
+              <Link className="ballot-row" href={`/surveys/${s.id}`} key={s.id}>
+                <span className="ballot-tag">问卷</span>
+                <span className="ballot-row-main">
+                  <b>{s.title}</b>
+                  <i>
+                    {s.questions.length} 题 · {s.total} 人已填 · {s.deadlineText}
+                  </i>
+                </span>
+                <span className="ballot-row-go">去填 →</span>
+              </Link>
+            ))}
+          </div>
+        )}
 
         {pinned.length > 0 && (
           <div className="pinned-box">

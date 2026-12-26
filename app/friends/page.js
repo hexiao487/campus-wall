@@ -199,7 +199,6 @@ export default function FriendsPage() {
                 u,
                 <>
                   <Link className="btn btn-mini btn-primary" href={`/messages/${u.id}`}>私信</Link>
-                  <Link className="btn btn-mini btn-ghost" href={`/ptt?with=${u.id}`}>对讲机</Link>
                   <button
                     className="btn btn-mini btn-ghost"
                     disabled={busy === 'rm' + u.id}
@@ -309,8 +308,7 @@ export default function FriendsPage() {
                     {u.friend ? (
                       <>
                         <Link className="btn btn-mini btn-primary" href={`/messages/${u.id}`}>私信</Link>
-                        <Link className="btn btn-mini btn-ghost" href={`/ptt?with=${u.id}`}>对讲机</Link>
-                      </>
+                            </>
                     ) : u.pendingOut ? (
                       <span className="tag-muted">申请已发出</span>
                     ) : u.pendingIn ? (

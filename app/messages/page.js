@@ -245,7 +245,6 @@ export default function MessagesPage() {
                     </div>
                     <div className="request-actions">
                       <Link className="btn btn-ghost btn-mini" href={`/messages/${f.id}`}>私信</Link>
-                      <Link className="btn btn-ghost btn-mini" href="/ptt">对讲机</Link>
                     </div>
                   </div>
                 ))}

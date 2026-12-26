@@ -40,7 +40,6 @@ export async function GET(request) {
       const preview = (m) => {
         if (m.kind === 'image') return '[图片]';
         if (m.kind === 'audio') return `[语音 ${m.audio_seconds || 1}" ]`;
-        if (m.kind === 'ptt_invite') return '[对讲机邀请]';
         return m.content || '';
       };
 
@@ -98,7 +97,7 @@ export async function POST(request) {
 
     const body = await request.json();
     const to = String(body.to || '');
-    const kind = ['text', 'image', 'audio', 'ptt_invite'].includes(body.kind) ? body.kind : 'text';
+    const kind = ['text', 'image', 'audio'].includes(body.kind) ? body.kind : 'text';
     const content = body.content == null ? null : String(body.content).slice(0, 1000);
     const imageUrl = body.imageUrl ? String(body.imageUrl) : null;
     const audioUrl = body.audioUrl ? String(body.audioUrl) : null;
@@ -169,7 +168,7 @@ async function replyAsBot(supabase, me, kind, content) {
       ? '（发来一张图片）'
       : kind === 'audio'
       ? '（发来一条语音）'
-      : '（发来一个对讲机邀请）';
+      : '（发来一条消息）';
 
   const { data: recent } = await supabase
     .from('dm_messages')
