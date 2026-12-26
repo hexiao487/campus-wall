@@ -4484,3 +4484,20 @@ a.user-chip:active {
 .ballot-item .bar-track {
   height: 5px;
 }
+
+/* 列表里的票数条再收细一点 */
+.ballot-item .bar-top {
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+.ballot-item .bar-line {
+  margin-bottom: 10px;
+}
+.ballot-item .bar-track {
+  height: 4px;
+  background: rgba(10, 10, 10, 0.06);
+}
+.ballot-item .bar-track i {
+  background: #0a0a0a;
+  border-radius: 999px;
+}
