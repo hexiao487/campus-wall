@@ -4519,7 +4519,7 @@ a.user-chip:active {
   background: rgba(10, 10, 10, 0.07);
 }
 
-/* ===== V5.61beta 图片投票 / 图片问卷 + 分享到微信 ===== */
+/* ===== V5.62beta 图片投票 / 图片问卷 + 分享到微信 ===== */
 .opt-row-main {
   display: flex;
   gap: 8px;
@@ -4704,4 +4704,13 @@ a.user-chip:active {
 }
 .vote-option.small.has-img .vote-img {
   max-height: 180px;
+}
+.share-tip-inline {
+  text-align: left;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: rgba(7, 193, 96, 0.08);
+  border: 1px solid rgba(7, 193, 96, 0.22);
+  color: rgba(10, 10, 10, 0.72);
 }

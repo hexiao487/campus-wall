@@ -1,32 +1,80 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 
+const WX_JS = 'https://res.wx.qq.com/open/js/jweixin-1.6.0.js';
+
+function loadWxSdk() {
+  return new Promise((resolve) => {
+    if (window.wx && window.wx.config) return resolve(true);
+    const s = document.createElement('script');
+    s.src = WX_JS;
+    s.onload = () => resolve(Boolean(window.wx));
+    s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  });
+}
+
 /**
- * 分享到微信：
- * - 微信内打开：提示点右上角「···」转发
- * - 其他环境：系统分享（手机）／复制链接 + 扫码（电脑）
+ * 分享到微信，尽量走原生通道：
+ * 1) 微信内置浏览器：用微信 JS-SDK 预设分享标题/摘要/缩略图，用户点右上角「···」→ 发送给朋友，就是微信原生发送
+ * 2) 手机浏览器：Web Share API 拉起系统分享面板，直接选微信
+ * 3) 电脑浏览器：没有原生通道，只能给二维码，用手机微信扫码后在微信里转发
  */
-export default function ShareBar({ title, path, label = '分享到微信' }) {
+export default function ShareBar({ title, desc = '', path, label = '分享到微信' }) {
   const [url, setUrl] = useState('');
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [inWeChat, setInWeChat] = useState(false);
+  const [wxReady, setWxReady] = useState(false);
+  const [mobile, setMobile] = useState(false);
+  const [tip, setTip] = useState('');
+  const confRef = useRef(false);
 
   useEffect(() => {
     const abs = path
       ? `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`
       : window.location.href;
     setUrl(abs);
-    setInWeChat(/MicroMessenger/i.test(navigator.userAgent));
-  }, [path]);
+    const ua = navigator.userAgent;
+    const wx = /MicroMessenger/i.test(ua);
+    setInWeChat(wx);
+    setMobile(/Android|iPhone|iPad|iPod|Mobile/i.test(ua));
+
+    // 微信内：配好 JS-SDK 后右上角转发出去就是带图卡片的原生分享
+    if (wx && !confRef.current) {
+      confRef.current = true;
+      (async () => {
+        try {
+          const signRes = await fetch(`/api/wx/jssdk?url=${encodeURIComponent(location.href.split('#')[0])}`);
+          const sign = await signRes.json();
+          if (!sign.enabled) return;
+          const ok = await loadWxSdk();
+          if (!ok) return;
+          window.wx.config({
+            debug: false,
+            appId: sign.appId,
+            timestamp: sign.timestamp,
+            nonceStr: sign.nonceStr,
+            signature: sign.signature,
+            jsApiList: ['updateAppMessageShareData', 'updateTimelineShareData']
+          });
+          window.wx.ready(() => {
+            const payload = { title: title || '回声', desc: desc || '来投一票', link: abs, imgUrl: `${window.location.origin}/icon.svg` };
+            window.wx.updateAppMessageShareData({ ...payload, success: () => setWxReady(true) });
+            window.wx.updateTimelineShareData({ title: payload.title, link: payload.link, imgUrl: payload.imgUrl });
+          });
+        } catch {
+          /* 静默退回提示 */
+        }
+      })();
+    }
+  }, [path, title, desc]);
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     } catch {
       const ta = document.createElement('textarea');
       ta.value = url;
@@ -34,25 +82,31 @@ export default function ShareBar({ title, path, label = '分享到微信' }) {
       ta.select();
       document.execCommand('copy');
       document.body.removeChild(ta);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   async function share() {
-    // 微信内直接给转发提示，其余优先走系统分享
+    // 1. 微信内：只能走微信自己的转发菜单，这是微信唯一允许的原生发送方式
     if (inWeChat) {
-      setOpen(true);
+      setTip(
+        wxReady
+          ? '分享卡片已准备好，点右上角「···」→「发送给朋友」，发出去就是带标题和图片的微信原生卡片。'
+          : '点右上角「···」→「发送给朋友」，微信里只能通过这个菜单转发。'
+      );
       return;
     }
+    // 2. 手机浏览器：拉起系统分享面板，列表里直接选微信
     if (navigator.share) {
       try {
-        await navigator.share({ title: title || '回声', text: title || '来投一票', url });
+        await navigator.share({ title: title || '回声', text: desc || title || '来投一票', url });
         return;
       } catch {
-        /* 用户取消就走二维码 */
+        /* 用户取消 */
       }
     }
+    // 3. 电脑：给二维码，手机微信扫码后转发
     setOpen(true);
   }
 
@@ -72,28 +126,26 @@ export default function ShareBar({ title, path, label = '分享到微信' }) {
               />
             </svg>
           </span>
-          {inWeChat ? '转发给微信好友' : label}
+          {inWeChat ? '用微信转发' : label}
         </button>
         <button type="button" className="btn btn-ghost btn-mini" onClick={copy}>
           {copied ? '已复制链接' : '复制链接'}
         </button>
-        <button type="button" className="btn btn-ghost btn-mini" onClick={() => setOpen((v) => !v)}>
-          {open ? '收起二维码' : '二维码'}
-        </button>
+        {!inWeChat && (
+          <button type="button" className="btn btn-ghost btn-mini" onClick={() => setOpen((v) => !v)}>
+            {open ? '收起二维码' : mobile ? '二维码' : '手机微信扫码'}
+          </button>
+        )}
       </div>
 
-      {open && (
+      {inWeChat && tip && <p className="share-tip share-tip-inline">{tip}</p>}
+
+      {open && !inWeChat && (
         <div className="share-panel">
-          {inWeChat ? (
-            <p className="share-tip">点右上角「···」，选「发送给朋友」或「分享到朋友圈」</p>
-          ) : (
-            <>
-              <div className="share-qr">
-                {url && <QRCodeSVG value={url} size={140} bgColor="#ffffff" fgColor="#0a0a0a" level="M" />}
-              </div>
-              <p className="share-tip">用微信「扫一扫」打开，再点右上角转发给好友</p>
-            </>
-          )}
+          <div className="share-qr">
+            {url && <QRCodeSVG value={url} size={140} bgColor="#ffffff" fgColor="#0a0a0a" level="M" />}
+          </div>
+          <p className="share-tip">用手机微信「扫一扫」打开这张投票，再点右上角「···」转发给好友或群</p>
           <p className="share-url">{url}</p>
         </div>
       )}
