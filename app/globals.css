@@ -4519,7 +4519,7 @@ a.user-chip:active {
   background: rgba(10, 10, 10, 0.07);
 }
 
-/* ===== V5.62beta 图片投票 / 图片问卷 + 分享到微信 ===== */
+/* ===== V5.63beta 图片投票 / 图片问卷 + 分享到微信 ===== */
 .opt-row-main {
   display: flex;
   gap: 8px;

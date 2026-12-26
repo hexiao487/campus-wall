@@ -124,7 +124,7 @@ export default function LoginPage() {
         <Link className="brand" href="/">
           <span className="brand-logo">回</span>
           回声
-          <span className="ver-badge">V5.62beta</span>
+          <span className="ver-badge">V5.63beta</span>
         </Link>
       </div>
 
@@ -193,7 +193,7 @@ export default function LoginPage() {
 
             <div className="hint-line">
               {mailReady
-                ? '首次登录会自动建号，昵称取邮箱前缀，之后随时可以改密码。'
+                ? '管理员用绑定的邮箱登录会直接进管理后台；其他邮箱首次登录自动建号，昵称取邮箱前缀。'
                 : '邮件服务还没配置，验证码暂时发不出去；需要先在 Vercel 填 Resend 的 API Key 和发件地址。'}
             </div>
           </form>
