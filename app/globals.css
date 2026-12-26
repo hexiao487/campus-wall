@@ -4519,7 +4519,7 @@ a.user-chip:active {
   background: rgba(10, 10, 10, 0.07);
 }
 
-/* ===== V5.6beta 图片投票 / 图片问卷 + 分享到微信 ===== */
+/* ===== V5.61beta 图片投票 / 图片问卷 + 分享到微信 ===== */
 .opt-row-main {
   display: flex;
   gap: 8px;
@@ -4681,4 +4681,27 @@ a.user-chip:active {
   color: rgba(10, 10, 10, 0.42);
   text-align: center;
   word-break: break-all;
+}
+
+/* 带图的选项：图在上、文字在下，圆点与票数贴顶对齐 */
+.vote-option.has-img {
+  align-items: flex-start;
+}
+.vote-option.has-img .vote-dot {
+  margin-top: 6px;
+}
+.vote-option.has-img .vote-count {
+  margin-top: 6px;
+}
+.vote-option.has-img .vote-body {
+  width: 100%;
+}
+.vote-option.has-img .vote-img {
+  width: 100%;
+  max-width: 100%;
+  max-height: 240px;
+  margin-top: 2px;
+}
+.vote-option.small.has-img .vote-img {
+  max-height: 180px;
 }

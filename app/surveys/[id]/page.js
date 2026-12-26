@@ -209,7 +209,9 @@ export default function SurveyDetailPage({ params }) {
                     return (
                       <button
                         key={o.id}
-                        className={`vote-option small ${picked ? 'mine' : ''} ${q.counts ? 'with-bar' : ''}`}
+                        className={`vote-option small ${picked ? 'mine' : ''} ${o.image ? 'has-img' : ''} ${
+                          q.counts ? 'with-bar' : ''
+                        }`}
                         onClick={() =>
                           !survey.closed && setAnswers((prev) => ({ ...prev, [q.id]: o.id }))
                         }

@@ -194,7 +194,9 @@ export default function PollDetailPage({ params }) {
                   return (
                     <button
                       key={o.id}
-                      className={`vote-option ${mine ? 'mine' : ''} ${poll.resultVisible ? 'with-bar' : ''}`}
+                      className={`vote-option ${mine ? 'mine' : ''} ${o.image ? 'has-img' : ''} ${
+                        poll.resultVisible ? 'with-bar' : ''
+                      }`}
                       onClick={() => vote(o.id)}
                       disabled={busy || poll.closed}
                     >
