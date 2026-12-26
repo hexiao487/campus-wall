@@ -73,7 +73,7 @@ export default function HomePage() {
         <div className="hero">
           <h1>
             回<span>声</span>
-            <span className="ver-badge hero-ver">V5.56beta</span>
+            <span className="ver-badge hero-ver">V5.57beta</span>
           </h1>
           <p>把想说的话贴上来，会有人听见。</p>
         </div>

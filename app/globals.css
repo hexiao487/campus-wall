@@ -4462,3 +4462,25 @@ a.user-chip:active {
 .vote-option.mine .vote-bar i {
   background: rgba(10, 10, 10, 0.34);
 }
+
+/* V5.57beta：投票/问卷列表卡补内边距，进度条不再顶到边 */
+.ballot-item {
+  padding: 16px 18px 18px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.ballot-item:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.ballot-compose {
+  padding: 18px;
+}
+.ballot-item .ballot-bars {
+  margin-top: 14px;
+}
+.ballot-item .bar-line:last-child {
+  margin-bottom: 0;
+}
+.ballot-item .bar-track {
+  height: 5px;
+}
