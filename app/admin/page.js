@@ -108,6 +108,24 @@ export default function AdminPage() {
     }
   }, []);
 
+  async function bindEmail(user) {
+    const input = window.prompt(`给「${user.username}」设置登录邮箱（留空＝解绑）`, user.email || '');
+    if (input === null) return;
+    try {
+      const res = await fetch('/api/admin/users/email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: user.id, email: input.trim() })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '绑定失败');
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, email: data.user.email } : u)));
+      setNotice(data.user.email ? `已把 ${data.user.email} 绑给「${user.username}」，之后可以邮箱验证码登录` : '已解绑登录邮箱');
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
+
   async function saveMail() {
     try {
       const res = await fetch('/api/admin/report-email', {
@@ -432,8 +450,14 @@ export default function AdminPage() {
                         <span className="tag-ok">正常</span>
                       )}
                     </div>
-                    <div className="row-sub">注册于 {timeAgo(user.created_at)}</div>
+                    <div className="row-sub">
+                      注册于 {timeAgo(user.created_at)}
+                      {user.email ? ` · 邮箱 ${user.email}` : ' · 未绑邮箱'}
+                    </div>
                   </div>
+                  <button className="btn btn-ghost btn-mini" onClick={() => bindEmail(user)}>
+                    {user.email ? '改邮箱' : '绑邮箱'}
+                  </button>
                   <button className="btn btn-ghost btn-mini" onClick={() => changeRole(user)}>
                     {user.role === 'admin' ? '取消管理员' : '设为管理员'}
                   </button>

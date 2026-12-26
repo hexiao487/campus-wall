@@ -18,7 +18,7 @@ export async function GET(request) {
     const supabase = getSupabase();
     const { data, error } = await supabase
       .from('users')
-      .select('id, username, role, is_muted, created_at')
+      .select('id, username, role, is_muted, email, created_at')
       .order('created_at', { ascending: false })
       .limit(200);
 
