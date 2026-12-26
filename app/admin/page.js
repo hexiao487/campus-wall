@@ -17,6 +17,8 @@ export default function AdminPage() {
   const [users, setUsers] = useState([]);
   const [reports, setReports] = useState([]);
   const [notice, setNotice] = useState('');
+  const [mailInput, setMailInput] = useState('');
+  const [mailInfo, setMailInfo] = useState(null);
 
   const loadMe = useCallback(async () => {
     try {
@@ -72,8 +74,37 @@ export default function AdminPage() {
       loadPosts();
       loadUsers();
       loadReports();
+      loadMail();
     }
-  }, [me, loadPosts, loadUsers, loadReports]);
+  }, [me, loadPosts, loadUsers, loadReports, loadMail]);
+
+  const loadMail = useCallback(async () => {
+    try {
+      const res = await fetch('/api/admin/report-email', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setMailInfo(data);
+      setMailInput((data.emails || []).join(', '));
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }, []);
+
+  async function saveMail() {
+    try {
+      const res = await fetch('/api/admin/report-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emails: mailInput })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || '保存失败');
+      setMailInfo((prev) => ({ ...(prev || {}), emails: data.emails }));
+      setNotice(data.emails.length ? `已保存，举报会同时发到 ${data.emails.join('、')}` : '已清空举报邮箱');
+    } catch (e) {
+      setNotice(e.message);
+    }
+  }
 
   async function resolveReport(report, alsoDelete) {
     try {
@@ -264,6 +295,26 @@ export default function AdminPage() {
         </div>
 
         {tab === 'reports' && (
+          <>
+          <div className="card" style={{ marginBottom: 12 }}>
+            <div className="row-title">举报接收邮箱</div>
+            <p className="row-sub" style={{ marginTop: 4 }}>
+              新的举报 / 投诉会同时发邮件到这里的地址，并用站内私信通知所有管理员。
+              {mailInfo && !mailInfo.mailReady ? '（当前服务器没有配置发信密钥，邮件发不出去）' : ''}
+            </p>
+            <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
+              <input
+                className="input"
+                style={{ flex: 1, minWidth: 220 }}
+                placeholder="admin@example.com，多个用逗号隔开"
+                value={mailInput}
+                onChange={(e) => setMailInput(e.target.value)}
+              />
+              <button className="btn btn-primary btn-mini" onClick={saveMail}>
+                保存
+              </button>
+            </div>
+          </div>
           <div className="card">
             {reports.length === 0 ? (
               <div className="empty">还没有人举报</div>
@@ -303,6 +354,7 @@ export default function AdminPage() {
               ))
             )}
           </div>
+          </>
         )}
 
         {tab === 'posts' ? (

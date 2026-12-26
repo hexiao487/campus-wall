@@ -98,6 +98,10 @@ export async function POST(request) {
       const { data: admins } = await supabase.from('users').select('id, username, email').eq('role', 'admin');
       const adminList = (admins || []).filter((a) => a && a.id);
       const cfg = emailConfig();
+      const savedMail = await readJson(supabase, 'report_email', []);
+      const savedList = (Array.isArray(savedMail) ? savedMail : [savedMail])
+        .map((e) => normalizeEmail(e))
+        .filter((e) => e && isValidEmail(e));
       const emails = Array.from(
         new Set(
           adminList
@@ -109,6 +113,7 @@ export async function POST(request) {
                 .map((s) => normalizeEmail(s))
                 .filter((e) => e && isValidEmail(e))
             )
+            .concat(savedList)
         )
       );
       if (cfg && emails.length) {
