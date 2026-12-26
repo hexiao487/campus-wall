@@ -54,7 +54,7 @@ export default function ComposePage() {
             me={me}
             initialText={inviteText}
             onPublished={(post) => {
-              router.push('/');
+              router.push('/wall');
               router.refresh?.();
               if (post?.id) window.location.hash = `post-${post.id}`;
             }}

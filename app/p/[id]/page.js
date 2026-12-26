@@ -171,7 +171,7 @@ export default function PostDetailPage() {
       const res = await fetch(`/api/posts/${id}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || '删除失败');
-      window.location.href = '/';
+      window.location.href = '/wall';
     } catch (e) {
       setNotice(e.message);
     }
@@ -187,12 +187,12 @@ export default function PostDetailPage() {
     <>
       <SiteHeader me={me} onLogout={async () => {
         await fetch('/api/auth/logout', { method: 'POST' });
-        window.location.href = '/';
+        window.location.href = '/wall';
       }} />
 
       <main className="shell">
         <div className="detail-top">
-          <Link href="/" className="detail-back">‹ 返回</Link>
+          <Link href="/wall" className="detail-back">‹ 返回</Link>
           <span className="detail-top-title">帖子</span>
         </div>
 

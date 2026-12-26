@@ -35,6 +35,12 @@ const ICONS = {
       <path d="M8 9.5h8M8 14.5h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   ),
+  wall: (
+    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M7 9.5h5M7 13h10M7 16.2h7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  ),
   me: (
     <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">
       <circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
@@ -102,11 +108,11 @@ export default function TabBar({ me }) {
       badge: unread.dm + unread.mention
     },
     {
-      key: 'polls',
-      href: '/polls',
-      label: '投票',
-      icon: ICONS.polls,
-      active: pathname.startsWith('/polls') || pathname.startsWith('/surveys')
+      key: 'wall',
+      href: '/wall',
+      label: '墙',
+      icon: ICONS.wall,
+      active: pathname.startsWith('/wall') || pathname.startsWith('/p/')
     },
     { key: 'me', href: '/me', label: '我的', icon: ICONS.me, active: pathname.startsWith('/me') }
   ];
