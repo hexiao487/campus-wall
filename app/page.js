@@ -230,14 +230,23 @@ export default function HomePage() {
             <span className="hub-sub">直达管理员邮箱与私信</span>
           </Link>
           <Link href="/polls" className="hub-card">
-            <span className="hub-ico">◐</span>
+            <span className="hub-ico">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <path d="M5 19V11M12 19V5M19 19v-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+              </svg>
+            </span>
             <span className="hub-title">投票</span>
             <span className="hub-sub">
               {activePolls.length > 0 ? `${activePolls.length} 个进行中` : '发起或参与一个投票'}
             </span>
           </Link>
           <Link href="/surveys" className="hub-card">
-            <span className="hub-ico">▤</span>
+            <span className="hub-ico">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+                <rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" strokeWidth="2" />
+                <path d="M8.6 8.5h6.8M8.6 12h6.8M8.6 15.5h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </span>
             <span className="hub-title">问卷</span>
             <span className="hub-sub">
               {activeSurveys.length > 0 ? `${activeSurveys.length} 份开放中` : '发起或填写一份问卷'}
