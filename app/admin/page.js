@@ -70,16 +70,6 @@ export default function AdminPage() {
     }
   }, []);
 
-  useEffect(() => {
-    if (me?.role === 'admin') {
-      loadPosts();
-      loadUsers();
-      loadReports();
-      loadMail();
-      loadPinned();
-    }
-  }, [me, loadPosts, loadUsers, loadReports, loadMail, loadPinned]);
-
   const loadPinned = useCallback(async () => {
     try {
       const res = await fetch('/api/pinned', { cache: 'no-store' });
@@ -133,6 +123,16 @@ export default function AdminPage() {
       setNotice(e.message);
     }
   }
+
+  useEffect(() => {
+    if (me?.role === 'admin') {
+      loadPosts();
+      loadUsers();
+      loadReports();
+      loadMail();
+      loadPinned();
+    }
+  }, [me, loadPosts, loadUsers, loadReports, loadMail, loadPinned]);
 
   async function resolveReport(report, alsoDelete) {
     try {
