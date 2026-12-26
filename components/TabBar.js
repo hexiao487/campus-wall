@@ -97,6 +97,13 @@ export default function TabBar({ me }) {
   const tabs = [
     { key: 'home', href: '/', label: '首页', icon: ICONS.home, active: pathname === '/' },
     {
+      key: 'wall',
+      href: '/wall',
+      label: '墙',
+      icon: ICONS.wall,
+      active: pathname.startsWith('/wall') || pathname.startsWith('/p/')
+    },
+    {
       key: 'dm',
       href: '/messages',
       label: '消息',
@@ -106,13 +113,6 @@ export default function TabBar({ me }) {
         pathname.startsWith('/chat') ||
         pathname.startsWith('/friends'),
       badge: unread.dm + unread.mention
-    },
-    {
-      key: 'wall',
-      href: '/wall',
-      label: '墙',
-      icon: ICONS.wall,
-      active: pathname.startsWith('/wall') || pathname.startsWith('/p/')
     },
     { key: 'me', href: '/me', label: '我的', icon: ICONS.me, active: pathname.startsWith('/me') }
   ];
